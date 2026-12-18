@@ -3,6 +3,7 @@ import Loader from './Loader.vue'
 import ViewTabs from './ViewTabs.vue'
 import SceneTree from './SceneTree.vue'
 import ListView from './ListView.vue'
+import Detail from './Detail.vue'
 import { store } from './store'
 </script>
 
@@ -21,7 +22,7 @@ import { store } from './store'
         <ListView v-else :key="store.view" :collection="store.view" />
       </section>
       <section class="right">
-        <!-- detail panel: Task 7 -->
+        <Detail />
       </section>
     </main>
     <p v-else-if="!store.error" class="empty">Open a .gltf file to inspect it.</p>
