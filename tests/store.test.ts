@@ -78,4 +78,13 @@ describe('loading', () => {
     expect(store.supplyBuffer(0, new ArrayBuffer(8))).toMatch(/8.*36/)
     expect(store.bufferVersion).toBe(v + 1)
   })
+
+  test('bufferWarning keeps the last size warning until a new file is loaded', () => {
+    load()
+    expect(store.bufferWarning).toBeNull()
+    store.supplyBuffer(0, new ArrayBuffer(8))
+    expect(store.bufferWarning).toMatch(/8.*36/)
+    load()
+    expect(store.bufferWarning).toBeNull()
+  })
 })

@@ -18,11 +18,12 @@ interface State {
   history: Selection[]
   pos: number
   bufferVersion: number
+  bufferWarning: string | null
 }
 
 const initial = (): State => ({
   model: null, buffers: null, error: null, fileName: '', view: 'scene',
-  selection: null, history: [], pos: -1, bufferVersion: 0,
+  selection: null, history: [], pos: -1, bufferVersion: 0, bufferWarning: null,
 })
 
 const state = reactive(initial()) as State
@@ -36,6 +37,7 @@ export const store = {
   set view(v: string) { state.view = v },
   get selection() { return state.selection },
   get bufferVersion() { return state.bufferVersion },
+  get bufferWarning() { return state.bufferWarning },
   get canBack() { return state.pos > 0 },
   get canForward() { return state.pos < state.history.length - 1 },
 
@@ -81,6 +83,7 @@ export const store = {
   supplyBuffer(i: number, data: ArrayBuffer): string | undefined {
     if (!state.buffers) return undefined
     const { warning } = state.buffers.supply(i, data)
+    state.bufferWarning = warning ?? null
     state.bufferVersion++
     return warning
   },

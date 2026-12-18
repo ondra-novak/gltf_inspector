@@ -5,6 +5,7 @@ import { getCollection } from '../core/schema'
 import { jsonRows } from './jsonModel'
 import JsonView from './JsonView.vue'
 import RefLink from './RefLink.vue'
+import AccessorPanel from './AccessorPanel.vue'
 
 const view = computed(() => {
   const sel = store.selection
@@ -47,7 +48,7 @@ const crumb = (c: { collection: string; index: number }) => (c.collection === '$
     <p v-if="!view" class="empty">Select an item on the left.</p>
     <template v-else>
       <h2>{{ view.title }}</h2>
-      <slot name="extra" />
+      <AccessorPanel v-if="store.selection?.collection === 'accessors'" :index="store.selection.index" />
       <section v-if="meta.length" class="meta">
         <h3>Metadata</h3>
         <JsonView :rows="meta" />
