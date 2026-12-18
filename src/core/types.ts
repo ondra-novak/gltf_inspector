@@ -13,6 +13,8 @@ export interface TreeNode {
   index: number
   children: TreeNode[]
   cycle?: boolean
+  /** node already expanded elsewhere in the tree (multiple parents); shown as a stub */
+  shared?: boolean
 }
 
 export interface Model {

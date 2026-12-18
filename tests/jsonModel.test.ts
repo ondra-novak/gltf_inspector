@@ -77,4 +77,25 @@ describe('jsonRows', () => {
     const json = makeGltf({ nodes: [{ name: 'Root' }] })
     expect(find(rowsOf(json, 'nodes', 0), 'name').preview).toBe('"Root"')
   })
+
+  test('Review fix: very long strings are truncated in previews', () => {
+    const json = makeGltf({ buffers: [{ byteLength: 1, uri: 'data:application/octet-stream;base64,' + 'A'.repeat(5000) }] })
+    const row = find(rowsOf(json, 'buffers', 0), 'uri')
+    expect(row.preview.length).toBeLessThan(300)
+    expect(row.preview).toMatch(/… \(5037 chars\)$/)
+  })
+
+  test('Review fix: an array of 16 joints is a reference list, not a matrix', () => {
+    const joints = Array.from({ length: 16 }, (_, i) => i)
+    const json = makeGltf({ nodes: joints.map(() => ({})), skins: [{ joints }] })
+    const row = find(rowsOf(json, 'skins', 0), 'joints')
+    expect(row.matrix).toBeUndefined()
+    expect(row.children!()[0].ref).toMatchObject({ collection: 'nodes', index: 0 })
+  })
+
+  test('Review fix: only a key named matrix is a matrix', () => {
+    const json = makeGltf({ nodes: [{ extras: { weights: Array.from({ length: 16 }, () => 0.5) } }] })
+    const weights = find(find(rowsOf(json, 'nodes', 0), 'extras').children!(), 'weights')
+    expect(weights.matrix).toBeUndefined()
+  })
 })

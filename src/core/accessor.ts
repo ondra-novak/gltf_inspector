@@ -112,7 +112,7 @@ export function openAccessor(json: Gltf, store: BufferStore, i: number): DecodeR
     const start = (bv.byteOffset ?? 0) + extraOffset
     const step = stride ?? bv.byteStride ?? bytes
     const end = n === 0 ? start : start + (n - 1) * step + bytes
-    if (start < 0 || end > buf.byteLength) return { ok: false, reason: 'out-of-range' }
+    if (start < 0 || end > buf.byteLength) return { ok: false, reason: 'out-of-range', buffer: bv.buffer }
     return { dv: new DataView(buf), start, stride: step }
   }
 

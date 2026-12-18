@@ -48,4 +48,11 @@ describe('search index', () => {
     const i = buildSearchIndex(big)
     expect(i.search('node_9999')[0].text).toBe('node_9999')
   })
+
+  test('Review fix: long string values are indexed and reported only up to 200 characters', () => {
+    const i = buildSearchIndex({ buffers: [{ uri: 'data:;base64,' + 'A'.repeat(100000) + 'TAILMARK' }] })
+    const hit = i.search('data:')[0]
+    expect(hit.text.length).toBeLessThanOrEqual(201)
+    expect(i.search('tailmark')).toEqual([])
+  })
 })

@@ -6,6 +6,7 @@ import { jsonRows } from './jsonModel'
 import JsonView from './JsonView.vue'
 import RefLink from './RefLink.vue'
 import AccessorPanel from './AccessorPanel.vue'
+import { usedByLink } from './links'
 
 const view = computed(() => {
   const sel = store.selection
@@ -65,8 +66,8 @@ const crumb = (c: { collection: string; index: number }) => (c.collection === '$
         <h3>Used by <span class="n">{{ view.used.length }}</span></h3>
         <ul class="refs">
           <li v-for="r in view.used" :key="label(r.from)">
-            <a href="#" class="ref" @click.prevent="store.select(String(r.from[0]), Number(r.from[1]))">{{ r.from[0] }}[{{ r.from[1] }}]</a>
-            <span class="p"> .{{ label(r.from.slice(2)) }}</span>
+            <a href="#" class="ref" @click.prevent="store.select(usedByLink(r, store.model!).collection, usedByLink(r, store.model!).index)">{{ usedByLink(r, store.model!).label }}</a>
+            <span class="p"> .{{ usedByLink(r, store.model!).rest }}</span>
           </li>
         </ul>
       </section>

@@ -8,6 +8,8 @@ export interface SearchHit {
   index?: number
 }
 
+const MAX_TEXT = 200
+
 interface Entry extends SearchHit {
   lower: string
 }
@@ -15,7 +17,8 @@ interface Entry extends SearchHit {
 export function buildSearchIndex(json: Gltf): { search(query: string, limit?: number): SearchHit[] } {
   const entries: Entry[] = []
 
-  const push = (path: Path, kind: 'key' | 'value', text: string) => {
+  const push = (path: Path, kind: 'key' | 'value', full: string) => {
+    const text = full.length > MAX_TEXT ? full.slice(0, MAX_TEXT) + '…' : full // data: URIs can be megabytes
     const e: Entry = { path, kind, text, lower: text.toLowerCase() }
     if (typeof path[0] === 'string' && typeof path[1] === 'number' && Array.isArray(json[path[0]])) {
       e.collection = path[0]

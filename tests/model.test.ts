@@ -93,6 +93,20 @@ describe('scene tree', () => {
     const [a, b] = m.sceneTrees[0].roots
     expect(a.children[0].index).toBe(2)
     expect(b.children[0].index).toBe(2)
+    expect(b.children[0].shared).toBe(true)
+  })
+
+  test('Review fix: diamond-chain DAG (each node lists the next twice) stays linear, later uses are shared stubs', () => {
+    const N = 40
+    const nodes = Array.from({ length: N }, (_, i) => (i < N - 1 ? { children: [i + 1, i + 1] } : {}))
+    const t0 = Date.now()
+    const m = buildModel({ scenes: [{ nodes: [0] }], nodes })
+    expect(Date.now() - t0).toBeLessThan(1000)
+    const first = m.sceneTrees[0].roots[0]
+    expect(first.children).toHaveLength(2)
+    expect(first.children[0].shared).toBeUndefined()
+    expect(first.children[0].children).toHaveLength(2)
+    expect(first.children[1]).toEqual({ index: 1, children: [], shared: true })
   })
 
   test('RF: no scenes -> no trees, all nodes orphan', () => {

@@ -122,7 +122,7 @@ describe('openAccessor', () => {
   test('RF: data shorter than the accessor needs -> out-of-range, no exception', () => {
     const json = gltfWithAccessors([{ bufferView: 0, componentType: FLOAT, count: 3, type: 'VEC3' }], 36)
     const { res } = open(json, new ArrayBuffer(8))
-    expect(res).toMatchObject({ ok: false, reason: 'out-of-range' })
+    expect(res).toMatchObject({ ok: false, reason: 'out-of-range', buffer: 0 })
   })
 
   test('RF: dangling bufferView index -> out-of-range', () => {

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { store } from './store'
 
-const props = defineProps<{ buffer: number }>()
+const props = defineProps<{ buffer: number; replace?: boolean }>()
 const def = computed(() => store.model?.json.buffers?.[props.buffer])
 
 async function onPick(e: Event) {
@@ -20,7 +20,7 @@ async function onPick(e: Event) {
       Buffer {{ buffer }}
       <code v-if="def?.uri && !def.uri.startsWith('data:')">({{ def.uri }})</code>
       <span v-else-if="!def?.uri">(no uri)</span>
-      must be loaded to show this data<span v-if="def?.byteLength"> – expected {{ def.byteLength }} bytes</span>.
+      {{ replace ? 'does not contain this data – choose a different file' : 'must be loaded to show this data' }}<span v-if="def?.byteLength"> – expected {{ def.byteLength }} bytes</span>.
     </p>
     <label>Select .bin file: <input type="file" @change="onPick" /></label>
   </div>

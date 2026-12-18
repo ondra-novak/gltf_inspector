@@ -75,6 +75,7 @@ const isSel = (c: string, i: number) => store.selection?.collection === c && sto
         {{ nodeLabel((items[index] as any).row.node.index).name }}
         <span class="dim">({{ (items[index] as any).row.node.index }})</span>
         <span v-if="(items[index] as any).row.cycle" class="warn" title="cycle in children">⟲</span>
+        <span v-if="(items[index] as any).row.node.shared" class="dim" title="Has several parents; expanded at its first occurrence">↗ shared</span>
         <span class="dim badge">{{ nodeLabel((items[index] as any).row.node.index).badges }}</span>
       </div>
       <div v-else class="row link" :class="{ sel: isSel('nodes', (items[index] as any).index) }" style="padding-left: 22px" @click="store.select('nodes', (items[index] as any).index)">

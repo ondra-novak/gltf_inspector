@@ -18,6 +18,12 @@ export interface JsonRow {
 const HIGHLIGHT = new Set(['extras', 'extensions', 'asset'])
 const CHUNK = 100
 const INLINE_MAX = 16
+const MAX_STRING = 200
+
+function previewOf(v: unknown): string {
+  if (typeof v === 'string' && v.length > MAX_STRING) return `${JSON.stringify(v.slice(0, MAX_STRING))}… (${v.length} chars)`
+  return JSON.stringify(v) ?? String(v)
+}
 
 function memo<T>(fn: () => T): () => T {
   let cached: T | undefined
@@ -63,12 +69,12 @@ export function jsonRows(
     const ref = model.forward(path)
     const highlight = HIGHLIGHT.has(key) ? true : undefined
     if (!isContainer(v)) {
-      return { key, path, kind: 'primitive', preview: JSON.stringify(v) ?? String(v), ref, highlight, autoOpen: false }
+      return { key, path, kind: 'primitive', preview: previewOf(v), ref, highlight, autoOpen: false }
     }
     if (Array.isArray(v)) {
       if (v.length === 0) return { key, path, kind: 'array', preview: '[]', highlight, autoOpen: false }
       const allPrim = v.length <= INLINE_MAX && v.every((x, i) => !isContainer(x) && !model.forward([...path, i]))
-      const matrix = v.length === 16 && v.every((x) => typeof x === 'number') ? (v as number[]) : undefined
+      const matrix = key === 'matrix' && v.length === 16 && v.every((x) => typeof x === 'number') ? (v as number[]) : undefined
       if (allPrim) {
         return { key, path, kind: 'array', preview: JSON.stringify(v).replace(/,/g, ', '), highlight, autoOpen: false, matrix }
       }

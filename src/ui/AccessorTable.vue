@@ -35,7 +35,10 @@ function go() {
     <p v-if="store.bufferWarning" class="warn">⚠ {{ store.bufferWarning }}</p>
     <BinPrompt v-if="!result.ok && result.reason === 'needs-buffer'" :buffer="result.buffer!" />
     <p v-else-if="!result.ok && result.reason === 'compressed'" class="warn">Compressed (Draco/meshopt) – not decoded.</p>
-    <p v-else-if="!result.ok" class="warn">Data is out of range of the loaded buffer (file too short or invalid offsets).</p>
+    <template v-else-if="!result.ok">
+      <p class="warn">Data is out of range of the loaded buffer (file too short or invalid offsets).</p>
+      <BinPrompt v-if="result.buffer !== undefined" :buffer="result.buffer" replace />
+    </template>
     <template v-else>
       <div class="pager">
         <button :disabled="page === 0" @click="page = 0">⏮</button>

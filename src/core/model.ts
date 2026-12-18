@@ -42,6 +42,7 @@ export function buildModel(input: unknown): Model {
   const nodes: Gltf[] = Array.isArray(json.nodes) ? json.nodes : []
   const reachable = new Set<number>()
   const buildTree = (rootIndex: number): TreeNode => {
+    if (reachable.has(rootIndex)) return { index: rootIndex, children: [], shared: true }
     const root: TreeNode = { index: rootIndex, children: [] }
     reachable.add(rootIndex)
     const onPath = new Set<number>([rootIndex])
@@ -58,6 +59,8 @@ export function buildModel(input: unknown): Model {
       const c = kids[top.next++]
       if (!Number.isInteger(c) || c < 0 || c >= nodes.length) continue
       if (onPath.has(c)) { top.node.children.push({ index: c, children: [], cycle: true }); continue }
+      // already expanded elsewhere: a stub, otherwise shared subtrees multiply exponentially
+      if (reachable.has(c)) { top.node.children.push({ index: c, children: [], shared: true }); continue }
       const child: TreeNode = { index: c, children: [] }
       reachable.add(c)
       top.node.children.push(child)
