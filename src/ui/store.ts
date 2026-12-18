@@ -1,6 +1,8 @@
 import { reactive, markRaw } from 'vue'
 import { buildModel } from '../core/model'
 import { BufferStore } from '../core/buffers'
+import { buildSearchIndex } from '../core/search'
+import type { SearchHit } from '../core/search'
 import type { Model } from '../core/types'
 
 export interface Selection {
@@ -19,14 +21,16 @@ interface State {
   pos: number
   bufferVersion: number
   bufferWarning: string | null
+  searchOpen: boolean
 }
 
 const initial = (): State => ({
   model: null, buffers: null, error: null, fileName: '', view: 'scene',
-  selection: null, history: [], pos: -1, bufferVersion: 0, bufferWarning: null,
+  selection: null, history: [], pos: -1, bufferVersion: 0, bufferWarning: null, searchOpen: false,
 })
 
 const state = reactive(initial()) as State
+let searchIndex: ReturnType<typeof buildSearchIndex> | null = null // built lazily, per loaded file
 
 export const store = {
   get model() { return state.model },
@@ -41,9 +45,12 @@ export const store = {
   get canBack() { return state.pos > 0 },
   get canForward() { return state.pos < state.history.length - 1 },
 
-  reset() { Object.assign(state, initial()) },
+  get searchOpen() { return state.searchOpen },
+
+  reset() { searchIndex = null; Object.assign(state, initial()) },
 
   loadGltfText(text: string, fileName: string): void {
+    searchIndex = null
     Object.assign(state, initial())
     state.fileName = fileName
     let json: unknown
@@ -86,5 +93,22 @@ export const store = {
     state.bufferWarning = warning ?? null
     state.bufferVersion++
     return warning
+  },
+
+  openSearch(): void { if (state.model) state.searchOpen = true },
+  closeSearch(): void { state.searchOpen = false },
+  search(query: string, limit = 100): SearchHit[] {
+    if (!state.model) return []
+    searchIndex ??= buildSearchIndex(state.model.json)
+    return searchIndex.search(query, limit)
+  },
+  openSearchHit(hit: SearchHit): void {
+    if (hit.collection !== undefined && hit.index !== undefined) {
+      state.view = state.model?.collections.includes(hit.collection) ? hit.collection : state.view
+      this.select(hit.collection, hit.index)
+    } else {
+      this.select('$root', 0)
+    }
+    state.searchOpen = false
   },
 }

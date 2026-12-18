@@ -1,10 +1,18 @@
 <script setup lang="ts">
+import { onMounted, onBeforeUnmount } from 'vue'
+import SearchPalette from './SearchPalette.vue'
 import Loader from './Loader.vue'
 import ViewTabs from './ViewTabs.vue'
 import SceneTree from './SceneTree.vue'
 import ListView from './ListView.vue'
 import Detail from './Detail.vue'
 import { store } from './store'
+
+function onKey(e: KeyboardEvent) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); store.openSearch() }
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
@@ -12,8 +20,10 @@ import { store } from './store'
     <header>
       <strong>glTF Inspector</strong>
       <Loader />
+      <button v-if="store.model" title="Ctrl+K" @click="store.openSearch()">🔍 Search</button>
       <span v-if="store.model" class="file">{{ store.fileName }}</span>
     </header>
+    <SearchPalette />
     <p v-if="store.error" class="error">{{ store.error }}</p>
     <main v-if="store.model">
       <section class="left">

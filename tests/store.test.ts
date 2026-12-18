@@ -88,3 +88,29 @@ describe('loading', () => {
     expect(store.bufferWarning).toBeNull()
   })
 })
+
+describe('search', () => {
+  const json = JSON.stringify(makeGltf({ nodes: [{ name: 'Root', children: [1] }, { name: 'Armature' }] }))
+
+  test('openSearchHit selects the item, switches the list view and closes the palette', () => {
+    store.loadGltfText(json, 'a.gltf')
+    store.openSearch()
+    expect(store.searchOpen).toBe(true)
+    const hit = store.search('armature')[0]
+    store.openSearchHit(hit)
+    expect(store.selection).toEqual({ collection: 'nodes', index: 1 })
+    expect(store.view).toBe('nodes')
+    expect(store.searchOpen).toBe(false)
+  })
+
+  test('hit outside the collections selects the root pseudo-item and does not throw', () => {
+    store.loadGltfText(json, 'a.gltf')
+    store.openSearchHit(store.search('generator')[0])
+    expect(store.selection).toEqual({ collection: '$root', index: 0 })
+  })
+
+  test('search before any file is loaded returns nothing', () => {
+    expect(store.search('x')).toEqual([])
+  })
+})
+
