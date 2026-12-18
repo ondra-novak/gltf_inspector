@@ -6,12 +6,14 @@ import type { SearchHit } from '../core/search'
 const query = ref('')
 const hits = ref<SearchHit[]>([])
 const active = ref(0)
+const settled = ref(false) // true once hits correspond to the current query
 const input = ref<HTMLInputElement>()
 let timer: ReturnType<typeof setTimeout> | undefined
 
 watch(query, (q) => {
   clearTimeout(timer)
-  timer = setTimeout(() => { hits.value = store.search(q); active.value = 0 }, 100)
+  settled.value = false
+  timer = setTimeout(() => { hits.value = store.search(q); active.value = 0; settled.value = true }, 100)
 })
 watch(() => store.searchOpen, async (open) => {
   if (open) { query.value = ''; hits.value = []; await nextTick(); input.value?.focus() }
@@ -37,7 +39,7 @@ const where = (h: SearchHit) => h.path.join('.')
           <span class="path">{{ where(h) }}</span>
           <span v-if="h.kind === 'value'" class="val">{{ h.text }}</span>
         </li>
-        <li v-if="query && !hits.length" class="none">No matches</li>
+        <li v-if="query && settled && !hits.length" class="none">No matches</li>
       </ul>
     </div>
   </div>

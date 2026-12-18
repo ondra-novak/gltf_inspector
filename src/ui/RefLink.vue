@@ -21,6 +21,6 @@ const shortName = computed(() => props.target.collection.split('.').pop())
 <style scoped>
 .ref { color: #0b57d0; text-decoration: none; }
 .ref:hover { text-decoration: underline; }
-.hint { color: #777; }
+.hint { color: #777; margin-left: 4px; }
 .missing { color: #b00020; }
 </style>
