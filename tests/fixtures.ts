@@ -14,3 +14,20 @@ export function makeGltf(overrides: Gltf = {}): Gltf {
     ...overrides,
   }
 }
+
+/** Build a little-endian ArrayBuffer of `size` bytes filled by `fill`. */
+export function makeBin(size: number, fill: (dv: DataView) => void): ArrayBuffer {
+  const buf = new ArrayBuffer(size)
+  fill(new DataView(buf))
+  return buf
+}
+
+/** glTF with one buffer of `byteLength`, one bufferView, and the given accessors. */
+export function gltfWithAccessors(accessors: Gltf[], byteLength: number, bufferView: Gltf = {}): Gltf {
+  return {
+    asset: { version: '2.0' },
+    accessors,
+    bufferViews: [{ buffer: 0, byteLength, ...bufferView }],
+    buffers: [{ byteLength, uri: 'x.bin' }],
+  }
+}
