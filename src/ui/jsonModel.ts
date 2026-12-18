@@ -1,4 +1,5 @@
 import type { Model, Path, Ref } from '../core/types'
+import { enumName } from './enums'
 
 export interface JsonRow {
   key: string
@@ -29,6 +30,11 @@ function memo<T>(fn: () => T): () => T {
   let cached: T | undefined
   let done = false
   return () => (done ? (cached as T) : ((cached = fn()), (done = true), cached as T))
+}
+
+function enumPreview(v: unknown, path: Path): string {
+  const name = enumName(path, v)
+  return name ? `${name} (${v})` : previewOf(v)
 }
 
 const isContainer = (v: unknown): v is object => v !== null && typeof v === 'object'
@@ -69,7 +75,7 @@ export function jsonRows(
     const ref = model.forward(path)
     const highlight = HIGHLIGHT.has(key) ? true : undefined
     if (!isContainer(v)) {
-      return { key, path, kind: 'primitive', preview: previewOf(v), ref, highlight, autoOpen: false }
+      return { key, path, kind: 'primitive', preview: enumPreview(v, path), ref, highlight, autoOpen: false }
     }
     if (Array.isArray(v)) {
       if (v.length === 0) return { key, path, kind: 'array', preview: '[]', highlight, autoOpen: false }

@@ -98,4 +98,24 @@ describe('jsonRows', () => {
     const weights = find(find(rowsOf(json, 'nodes', 0), 'extras').children!(), 'weights')
     expect(weights.matrix).toBeUndefined()
   })
+
+  test('enum fields show NAME (number); unknown values stay plain numbers', () => {
+    const json = makeGltf({
+      accessors: [{ componentType: 5126, count: 1, type: 'SCALAR', sparse: { count: 1, indices: { bufferView: 0, componentType: 5123 }, values: { bufferView: 0 } } }],
+      bufferViews: [{ buffer: 0, byteLength: 4, target: 34962 }],
+      meshes: [{ primitives: [{ attributes: {}, mode: 4 }] }],
+      samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 10497 }, { wrapS: 12345 }],
+    })
+    expect(find(rowsOf(json, 'accessors', 0), 'componentType').preview).toBe('FLOAT (5126)')
+    const sparse = find(rowsOf(json, 'accessors', 0), 'sparse').children!()
+    expect(find(find(sparse, 'indices').children!(), 'componentType').preview).toBe('UNSIGNED_SHORT (5123)')
+    expect(find(rowsOf(json, 'bufferViews', 0), 'target').preview).toBe('ARRAY_BUFFER (34962)')
+    const prim = find(find(rowsOf(json, 'meshes', 0), 'primitives').children!(), '0').children!()
+    expect(find(prim, 'mode').preview).toBe('TRIANGLES (4)')
+    const s0 = rowsOf(json, 'samplers', 0)
+    expect(['magFilter', 'minFilter', 'wrapS', 'wrapT'].map((k) => find(s0, k).preview)).toEqual([
+      'LINEAR (9729)', 'LINEAR_MIPMAP_LINEAR (9987)', 'CLAMP_TO_EDGE (33071)', 'REPEAT (10497)',
+    ])
+    expect(find(rowsOf(json, 'samplers', 1), 'wrapS').preview).toBe('12345')
+  })
 })
