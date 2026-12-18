@@ -19,11 +19,11 @@ Lokální nástroj (HTML+JS), který ukazuje **technický obsah glTF souboru**, 
 - Anti-cíl: pomalé UI na velkých souborech; zobrazení plochého JSON dumpu, který nic nevysvětluje.
 
 ## Vstup
-- Primární formát: `.gltf` (JSON, bývá malý). `<input type="file" multiple>` + drag&drop.
-- `.bin` je **nepovinný**. Bez něj funguje vše kromě obsahu accessorů (ty ukážou metadata a „data nedostupná“, bez tabulky hodnot).
-- Textury/obrázky se **nenačítají ani nezobrazují**; v pohledu Images/Textures se jen vypíše jméno a `uri` (resp. bufferView, mimeType).
-- `buffers[].uri` se páruje podle názvu souboru s nahraným `.bin`; `data:` URI se dekódují přímo. Nesedí-li jméno nebo je jen jeden `.bin`, UI to ukáže a umožní přiřazení ručně (moje volba).
-- `.glb` je **mimo v1** (může obsahovat i vložené textury v BIN chunku; kontejner by šel přidat později, loader to nesmí vylučovat).
+- Při startu se vybere **jen jeden `.gltf` soubor** (`<input type="file">`, případně drag&drop jednoho souboru). Vše kromě obsahu accessorů funguje hned.
+- **`.bin` se načítá na vyžádání:** když uživatel otevře obsah accessoru (tabulku hodnot), zobrazí se v tom místě okno/panel se zprávou „je potřeba načíst BIN soubor“ a vlastním `<input type="file">` pro jeho výběr. Po výběru se obsah zobrazí.
+- Každý `buffers[i]` se může načíst zvlášť (glTF jich může mít víc); okno uvádí, který buffer (index + `uri`) chybí. Vybraný soubor se zapamatuje pro další accessory. `data:` URI se dekódují automaticky bez dotazu. Kontrola velikosti proti `byteLength` je jen varování (moje volba).
+- Textury/obrázky se nenačítají ani nezobrazují; v pohledu Images/Textures jen jméno, `uri` (resp. bufferView, mimeType).
+- `.glb` je mimo v1 (loader ho nesmí vylučovat).
 
 ## Rozhraní (varianta C – hybrid)
 ```
